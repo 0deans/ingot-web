@@ -13,10 +13,10 @@ export const FOOTER_LINK_GROUPS: readonly FooterLinkGroup[] = [
 	{
 		heading: "On this page",
 		links: [
-			{ label: "Top & download", href: "#top" },
-			{ label: "App preview", href: "#preview" },
-			{ label: "Loaders & cores", href: "#engines" },
-			{ label: "Remote control", href: "#remote-highlight" },
+			{ label: "Top & download", href: "/#top" },
+			{ label: "App preview", href: "/#preview" },
+			{ label: "Loaders & cores", href: "/#engines" },
+			{ label: "Remote control", href: "/#remote-highlight" },
 		],
 	},
 	{

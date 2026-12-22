@@ -1,6 +1,14 @@
 {
 	"name": "ingot-web",
 	"compatibility_date": "2026-12-01",
+	"workers_dev": false,
+	"preview_urls": true,
+	"routes": [
+		{
+			"pattern": "ingot.0dean.me",
+			"custom_domain": true,
+		},
+	],
 	"assets": {
 		"directory": "./dist/client",
 		"not_found_handling": "404-page",

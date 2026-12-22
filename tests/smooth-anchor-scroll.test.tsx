@@ -9,6 +9,7 @@ const AnchorHarness = () => {
 	return (
 		<div>
 			<a href="#preview">Jump to preview</a>
+			<a href="/#preview">Root jump to preview</a>
 			<a href="#missing">Missing target</a>
 			<a href="#">Empty hash</a>
 			<section id="preview">Preview section</section>
@@ -84,5 +85,35 @@ describe("useSmoothAnchorScroll", () => {
 
 		expect(scrollIntoView).not.toHaveBeenCalled()
 		expect(window.location.hash).toBe("")
+	})
+
+	it("smooth-scrolls root-relative hash links on / and lets them navigate from other paths", () => {
+		const scrollIntoView = vi.fn()
+		HTMLElement.prototype.scrollIntoView = scrollIntoView
+		window.matchMedia = vi.fn().mockImplementation((query: string) => {
+			return {
+				matches: false,
+				media: query,
+				onchange: null,
+				addListener: vi.fn(),
+				removeListener: vi.fn(),
+				addEventListener: vi.fn(),
+				removeEventListener: vi.fn(),
+				dispatchEvent: vi.fn(),
+			}
+		})
+
+		render(<AnchorHarness />)
+		fireEvent.click(screen.getByRole("link", { name: "Root jump to preview" }))
+
+		expect(scrollIntoView).toHaveBeenCalledWith({ behavior: "smooth", block: "start" })
+		expect(window.location.hash).toBe("#preview")
+
+		scrollIntoView.mockClear()
+		window.history.replaceState(null, "", "/missing")
+		const allowed = fireEvent.click(screen.getByRole("link", { name: "Root jump to preview" }))
+
+		expect(allowed).toBe(true)
+		expect(scrollIntoView).not.toHaveBeenCalled()
 	})
 })

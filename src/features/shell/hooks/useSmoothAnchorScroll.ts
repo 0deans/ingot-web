@@ -1,14 +1,25 @@
 import { useEffect } from "react"
 
-const getAnchorTarget = (anchor: Element): HTMLElement | null => {
-	const href = anchor.getAttribute("href")
-	if (!href || !href.startsWith("#") || href.length === 1) {
+const extractSamePageHash = (href: string | null): string | null => {
+	if (!href) {
 		return null
 	}
 
+	if (href.startsWith("#")) {
+		return href.length > 1 ? href : null
+	}
+
+	if (href.startsWith("/#") && window.location.pathname === "/") {
+		return href.length > 2 ? href.slice(1) : null
+	}
+
+	return null
+}
+
+const getAnchorTarget = (hash: string): HTMLElement | null => {
 	let targetId = ""
 	try {
-		targetId = decodeURIComponent(href.slice(1))
+		targetId = decodeURIComponent(hash.slice(1))
 	} catch {
 		return null
 	}
@@ -41,21 +52,25 @@ const useSmoothAnchorScroll = () => {
 				return
 			}
 
-			const anchor = event.target.closest('a[href^="#"]')
+			const anchor = event.target.closest('a[href^="#"], a[href^="/#"]')
 			if (!anchor) {
 				return
 			}
 
-			const href = anchor.getAttribute("href")
-			const target = getAnchorTarget(anchor)
-			if (!href || !target) {
+			const hash = extractSamePageHash(anchor.getAttribute("href"))
+			if (!hash) {
+				return
+			}
+
+			const target = getAnchorTarget(hash)
+			if (!target) {
 				return
 			}
 
 			event.preventDefault()
 
-			if (window.location.hash !== href) {
-				window.history.pushState(null, "", href)
+			if (window.location.hash !== hash) {
+				window.history.pushState(null, "", hash)
 			}
 
 			target.scrollIntoView({
