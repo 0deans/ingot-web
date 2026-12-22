@@ -9,6 +9,7 @@ afterEach(cleanup)
 
 it("switches platforms in the hero download box and links to each platform installer", () => {
 	render(<PlatformDownloadBox />)
+	fireEvent.click(screen.getByRole("tab", { name: "Windows" }))
 	const windowsDownload = screen.getByRole("link", { name: "Download" })
 	expect(windowsDownload.getAttribute("href")).toMatch(
 		/releases\/download\/v[\d.]+\/Ingot_.*-setup\.exe$/i,
