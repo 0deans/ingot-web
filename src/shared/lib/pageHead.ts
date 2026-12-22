@@ -25,8 +25,7 @@ const buildStructuredData = (
 	canonicalUrl: string | null,
 	softwareVersion: string | undefined,
 ) => {
-	const base: Record<string, unknown> = {
-		"@context": "https://schema.org",
+	const softwareApp: Record<string, unknown> = {
 		"@type": "SoftwareApplication",
 		name: SITE_NAME,
 		description,
@@ -34,7 +33,7 @@ const buildStructuredData = (
 		operatingSystem: "Windows, macOS, Linux, Android",
 		isAccessibleForFree: true,
 		license: SITE_LICENSE_URL,
-		codeRepository: GITHUB_REPO_URL,
+		sameAs: GITHUB_REPO_URL,
 		downloadUrl: GITHUB_LATEST_RELEASE_URL,
 		author: {
 			"@type": "Person",
@@ -49,14 +48,31 @@ const buildStructuredData = (
 	}
 
 	if (softwareVersion) {
-		base.softwareVersion = softwareVersion
-	}
-	if (canonicalUrl) {
-		base.url = canonicalUrl
-		base.image = imageUrl
+		softwareApp.softwareVersion = softwareVersion
 	}
 
-	return base
+	if (!canonicalUrl) {
+		return {
+			"@context": "https://schema.org",
+			"@graph": [softwareApp],
+		}
+	}
+
+	softwareApp["@id"] = canonicalUrl + "#software"
+	softwareApp.url = canonicalUrl
+	softwareApp.image = imageUrl
+
+	const website: Record<string, unknown> = {
+		"@type": "WebSite",
+		"@id": canonicalUrl + "#website",
+		name: SITE_NAME,
+		url: canonicalUrl,
+	}
+
+	return {
+		"@context": "https://schema.org",
+		"@graph": [website, softwareApp],
+	}
 }
 
 export const pageHead = (title: string, description: string, options: PageHeadOptions = {}) => {

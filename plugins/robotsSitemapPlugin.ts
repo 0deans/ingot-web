@@ -37,7 +37,7 @@ export const robotsSitemapPlugin = (siteUrl: string | null): Plugin => {
 				mkdirSync(outDir, { recursive: true })
 			}
 
-			const robots = `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`
+			const robots = `User-agent: *\nAllow: /\nDisallow: /pages.json\n\nSitemap: ${siteUrl}/sitemap.xml\n`
 			writeFileSync(resolve(outDir, "robots.txt"), robots, "utf8")
 		},
 	}

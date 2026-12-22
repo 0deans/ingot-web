@@ -29,9 +29,14 @@ describe("SEO metadata", () => {
 		expect(ogImage && "content" in ogImage ? ogImage.content : null).toBe("/og-image.jpg")
 		expect(head.scripts[0]?.type).toBe("application/ld+json")
 		const data = JSON.parse(head.scripts[0]?.children ?? "{}")
-		expect(data["@type"]).toBe("SoftwareApplication")
-		expect(data.softwareVersion).toBe("v0.6.14")
-		expect(data.url).toBeUndefined()
+		expect(Array.isArray(data["@graph"])).toBe(true)
+		expect(data["@graph"]).toHaveLength(1)
+		const app = data["@graph"][0]
+		expect(app["@type"]).toBe("SoftwareApplication")
+		expect(app.softwareVersion).toBe("v0.6.14")
+		expect(app.sameAs).toBe("https://github.com/0deans/ingot")
+		expect(app.codeRepository).toBeUndefined()
+		expect(app.url).toBeUndefined()
 	})
 
 	it("emits canonical, og:url, and absolute social/schema URLs when site URL is configured", () => {
@@ -59,7 +64,16 @@ describe("SEO metadata", () => {
 			"https://ingot.example.com/og-image.jpg",
 		)
 		const data = JSON.parse(head.scripts[0]?.children ?? "{}")
-		expect(data.url).toBe("https://ingot.example.com/")
-		expect(data.image).toBe("https://ingot.example.com/og-image.jpg")
+		expect(Array.isArray(data["@graph"])).toBe(true)
+		expect(data["@graph"]).toHaveLength(2)
+		expect(data["@graph"][0]["@type"]).toBe("WebSite")
+		expect(data["@graph"][0].name).toBe("Ingot")
+		expect(data["@graph"][0].url).toBe("https://ingot.example.com/")
+		const app = data["@graph"][1]
+		expect(app["@type"]).toBe("SoftwareApplication")
+		expect(app.sameAs).toBe("https://github.com/0deans/ingot")
+		expect(app.codeRepository).toBeUndefined()
+		expect(app.url).toBe("https://ingot.example.com/")
+		expect(app.image).toBe("https://ingot.example.com/og-image.jpg")
 	})
 })
