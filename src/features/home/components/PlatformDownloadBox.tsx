@@ -3,6 +3,7 @@ import { useState } from "react"
 import DownloadFormatsPopover from "@/features/downloads/components/DownloadFormatsPopover"
 import ReleaseArchiveDialog from "@/features/downloads/components/ReleaseArchiveDialog"
 import { useReleases } from "@/features/downloads/components/ReleasesProvider"
+import { useDetectedPlatform } from "@/features/downloads/hooks/useDetectedPlatform"
 import {
 	getInstallersForPlatform,
 	isPlatform,
@@ -23,12 +24,15 @@ const PLATFORM_ICONS: Record<Platform, typeof Monitor> = {
 
 const PlatformDownloadBox = () => {
 	const { latestRelease } = useReleases()
+	const detectedPlatform = useDetectedPlatform()
 
-	const [platform, setPlatform] = useState<Platform>("Windows")
+	const [manualPlatform, setManualPlatform] = useState<Platform | null>(null)
+
+	const platform = manualPlatform ?? detectedPlatform
 
 	const handlePlatformChange = (value: string | number | null) => {
 		if (isPlatform(value)) {
-			setPlatform(value)
+			setManualPlatform(value)
 		}
 	}
 
@@ -140,6 +144,7 @@ const PlatformDownloadBox = () => {
 						</>
 					)}
 					<ReleaseArchiveDialog
+						initialPlatform={platform}
 						trigger={
 							<span className="inline-flex h-8 items-center gap-1.5 font-pixel text-[10px] whitespace-nowrap text-cream-soft transition-colors hover:text-amber sm:h-6 sm:text-[11px]">
 								<Play className="size-2.5 fill-emerald-glow text-emerald-glow" aria-hidden="true" />

@@ -2,6 +2,7 @@ import { Download } from "lucide-react"
 import { m, useReducedMotion } from "motion/react"
 import ReleaseArchiveDialog from "@/features/downloads/components/ReleaseArchiveDialog"
 import { useReleases } from "@/features/downloads/components/ReleasesProvider"
+import { useDetectedPlatform } from "@/features/downloads/hooks/useDetectedPlatform"
 import { formatReleaseDate, getInstallersForPlatform } from "@/features/downloads/releases"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
 import ValleyAtmosphere from "@/features/shell/components/ValleyAtmosphere"
@@ -10,11 +11,12 @@ import { BLANK_PIXEL } from "@/shared/lib/blankPixel"
 
 const FooterIllustration = () => {
 	const { latestRelease } = useReleases()
+	const detectedPlatform = useDetectedPlatform()
 
 	const reduced = useReducedMotion()
 
-	const [windowsPrimary] = getInstallersForPlatform(latestRelease, "Windows")
-	const primaryHref = windowsPrimary?.href ?? "https://github.com/0deans/ingot/releases/latest"
+	const [primaryBuild] = getInstallersForPlatform(latestRelease, detectedPlatform)
+	const primaryHref = primaryBuild?.href ?? "https://github.com/0deans/ingot/releases/latest"
 	const reveal = reduced ? false : { opacity: 0, y: 12 }
 	const duration = reduced ? 0 : 0.38
 
@@ -123,7 +125,9 @@ const FooterIllustration = () => {
 				>
 					<a
 						href={primaryHref}
-						download={windowsPrimary?.file}
+						download={primaryBuild?.file}
+						title={primaryBuild?.file}
+						aria-label={"Download " + latestRelease.tag + " for " + detectedPlatform}
 						className="inline-flex h-11 items-center justify-center gap-2 rounded-md bg-ingot px-5 font-pixel text-xs tracking-wide whitespace-nowrap text-forest-void shadow-[inset_0_1px_0_rgba(255,224,158,0.5),0_10px_28px_-10px_rgba(0,0,0,0.8)] transition-colors outline-none hover:bg-amber focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber"
 					>
 						<Download className="size-3.5" aria-hidden="true" />
@@ -131,6 +135,7 @@ const FooterIllustration = () => {
 					</a>
 
 					<ReleaseArchiveDialog
+						initialPlatform={detectedPlatform}
 						triggerClassName="rounded-md"
 						trigger={
 							<span className="inline-flex h-11 items-center justify-center rounded-md border border-forest-edge-hi bg-forest-panel px-5 font-pixel text-xs tracking-wide whitespace-nowrap text-cream shadow-[0_10px_28px_-10px_rgba(0,0,0,0.8)] transition-colors hover:border-amber/70 hover:bg-forest-raised hover:text-amber">

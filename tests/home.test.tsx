@@ -84,3 +84,27 @@ it("keeps both device previews on the final tab during rapid switches", () => {
 	expect(screen.getByRole("button", { name: "Enlarge Appearance on Desktop" })).toBeDefined()
 	expect(screen.getByRole("button", { name: "Enlarge Appearance on Android" })).toBeDefined()
 })
+
+it("selects the visitor platform from userAgent and allows manual override", () => {
+	const originalUserAgent = navigator.userAgent
+	Object.defineProperty(navigator, "userAgent", {
+		value: "Mozilla/5.0 (X11; Linux x86_64)",
+		configurable: true,
+	})
+	try {
+		render(<PlatformDownloadBox />)
+		expect(screen.getByRole("tab", { name: "Linux" }).getAttribute("aria-selected")).toBe("true")
+		expect(screen.getByRole("link", { name: "Download" }).getAttribute("href")).toMatch(
+			/\.AppImage$/i,
+		)
+
+		fireEvent.click(screen.getByRole("tab", { name: "macOS" }))
+		expect(screen.getByRole("tab", { name: "macOS" }).getAttribute("aria-selected")).toBe("true")
+		expect(screen.getByRole("link", { name: "Download" }).getAttribute("href")).toMatch(/\.dmg$/i)
+	} finally {
+		Object.defineProperty(navigator, "userAgent", {
+			value: originalUserAgent,
+			configurable: true,
+		})
+	}
+})
