@@ -1,0 +1,91 @@
+import { Expand } from "lucide-react"
+import { m, useReducedMotion } from "motion/react"
+import type { useScreenBlend } from "@/features/preview/hooks/useScreenBlend"
+import { VIEWER_SCREENS, type PreviewDevice, type PreviewScreen } from "@/features/preview/screens"
+import { forgeEase } from "@/features/shell/components/SiteMotion"
+import { cn } from "@/shared/lib/utils"
+
+interface PreviewDeviceFrameProps {
+	blend: ReturnType<typeof useScreenBlend>
+	screen: PreviewScreen
+	device: PreviewDevice
+	onInspect: (device: PreviewDevice) => void
+}
+
+const PreviewDeviceFrame = ({ blend, screen, device, onInspect }: PreviewDeviceFrameProps) => {
+	const reduced = useReducedMotion()
+
+	const isMobile = device === "Android"
+	const suffix = isMobile ? "-mobile.webp" : ".webp"
+
+	const entranceInitial = reduced
+		? false
+		: isMobile
+			? { opacity: 0, x: 18, y: 20, scale: 0.96 }
+			: { opacity: 0, y: 18, scale: 0.985 }
+
+	return (
+		<m.button
+			type="button"
+			onClick={() => {
+				onInspect(device)
+			}}
+			aria-label={"Enlarge " + screen.title + " on " + device}
+			initial={entranceInitial}
+			whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+			viewport={{ once: true, amount: "some" }}
+			transition={{
+				duration: reduced ? 0 : 0.48,
+				delay: reduced ? 0 : isMobile ? 0.28 : 0.14,
+				ease: forgeEase,
+			}}
+			className={cn(
+				"group relative row-1 block cursor-zoom-in border border-forest-edge-hi bg-forest-void text-left transition-[border-color,translate] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-amber/65 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-ink",
+				isMobile
+					? "col-start-80 col-end-[-1] translate-y-[6%] self-end rounded-2xl border-2 border-forest-edge-hi bg-[#121614] p-1 shadow-[0_24px_48px_rgba(0,0,0,0.68)] hover:border-amber/60 sm:rounded-3xl sm:p-1.5"
+					: "col-start-1 col-end-87 rounded-md p-1 shadow-[0_28px_54px_-12px_rgba(0,0,0,0.72)] hover:border-amber/60",
+			)}
+		>
+			<span
+				className={cn(
+					"isolate grid overflow-hidden bg-black",
+					isMobile ? "rounded-xl sm:rounded-[18px]" : "rounded-sm",
+				)}
+			>
+				{VIEWER_SCREENS.map(({ id, description }) => {
+					const isActive = screen.id === id
+					return (
+						<m.img
+							key={id}
+							style={{ opacity: blend[id] }}
+							src={"/" + id + suffix}
+							alt={isActive ? description : ""}
+							aria-hidden={!isActive}
+							loading="lazy"
+							decoding="async"
+							width={isMobile ? 390 : 1120}
+							height={isMobile ? 844 : 680}
+							className={cn(
+								"col-start-1 row-start-1 block w-full mix-blend-plus-lighter",
+								isMobile ? "aspect-390/844" : "aspect-1120/680",
+							)}
+						/>
+					)
+				})}
+			</span>
+
+			<span
+				aria-hidden="true"
+				className={cn(
+					"pointer-events-none hidden items-center gap-1.5 rounded-sm border border-forest-edge-hi bg-forest-void/95 px-2.5 py-1.5 font-pixel text-[10px] text-amber opacity-0 shadow-lg transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 sm:absolute sm:top-[calc(100%+10px)] sm:inline-flex",
+					isMobile ? "right-1" : "left-1",
+				)}
+			>
+				<Expand className="size-3.5" />
+				Enlarge
+			</span>
+		</m.button>
+	)
+}
+
+export default PreviewDeviceFrame
