@@ -1,6 +1,12 @@
 # Ingot Website
 
-[![Ingot – Open-Source Minecraft Launcher & Server Host](public/og-image.jpg)](https://github.com/0deans/ingot)
+[![CI](https://github.com/0deans/ingot-web/actions/workflows/ci.yml/badge.svg)](https://github.com/0deans/ingot-web/actions/workflows/ci.yml)
+[![Live Site](https://img.shields.io/badge/site-ingot.0dean.me-ff8c1d?labelColor=16211a)](https://ingot.0dean.me)
+[![Ingot Release](https://img.shields.io/github/v/release/0deans/ingot?label=ingot&color=34d399&labelColor=16211a)](https://github.com/0deans/ingot/releases/latest)
+[![Hosted on Cloudflare Workers](https://img.shields.io/badge/hosted-Cloudflare_Workers-f38020?labelColor=16211a&logo=cloudflareworkers&logoColor=f38020)](https://ingot.0dean.me)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-f5c469?labelColor=16211a)](LICENSE)
+
+[![Ingot – Open-Source Minecraft Launcher & Server Host](public/og-image.jpg)](https://ingot.0dean.me)
 
 Landing site for [Ingot](https://github.com/0deans/ingot), a free, open-source Minecraft launcher and server host crafted in Rust, Tauri, and React for Windows, macOS, Linux, and Android.
 
