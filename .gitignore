@@ -1,5 +1,15 @@
 .tanstack/
 node_modules/
 dist/
+dist-ssr/
 .output/
+.env
 *.local
+*.log
+*.tsbuildinfo
+
+# Editor directories and OS files
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store

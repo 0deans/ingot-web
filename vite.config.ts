@@ -10,7 +10,15 @@ const siteUrl = normalizeOriginUrl(process.env.VITE_SITE_URL)
 export default defineConfig({
 	plugins: [
 		tanstackStart({
-			prerender: { enabled: true },
+			pages: [
+				{ path: "/" },
+				{
+					path: "/404",
+					prerender: { outputPath: "/404.html" },
+					sitemap: { exclude: true },
+				},
+			],
+			prerender: { enabled: true, crawlLinks: false },
 			sitemap: siteUrl ? { enabled: true, host: siteUrl } : undefined,
 		}),
 		react(),

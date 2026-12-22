@@ -1,6 +1,17 @@
 {
 	"name": "ingot-website",
 	"private": true,
+	"description": "Website for Ingot, an open-source Minecraft launcher and server host built with Tauri and React",
+	"homepage": "https://github.com/0deans/ingot-web#readme",
+	"bugs": {
+		"url": "https://github.com/0deans/ingot-web/issues"
+	},
+	"license": "GPL-3.0-only",
+	"author": "0deans <https://github.com/0deans>",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/0deans/ingot-web.git"
+	},
 	"type": "module",
 	"scripts": {
 		"dev": "vite",
