@@ -118,9 +118,10 @@ export const ENGINE_ACCENT_STYLES: Record<EngineAccent, AccentStyle> = {
 
 interface CoreDetailContentProps {
 	core: ServerCoreItem
+	asHeading?: boolean
 }
 
-const CoreDetailContent = ({ core }: CoreDetailContentProps) => {
+const CoreDetailContent = ({ core, asHeading = true }: CoreDetailContentProps) => {
 	const accent = ENGINE_ACCENT_STYLES[core.accent]
 
 	return (
@@ -144,7 +145,11 @@ const CoreDetailContent = ({ core }: CoreDetailContentProps) => {
 						/>
 					</div>
 					<div className="min-w-0 leading-tight">
-						<h4 className="display-crisp text-[26px] leading-none text-cream">{core.name}</h4>
+						{asHeading ? (
+							<h4 className="display-crisp text-[26px] leading-none text-cream">{core.name}</h4>
+						) : (
+							<p className="display-crisp text-[26px] leading-none text-cream">{core.name}</p>
+						)}
 						<p className="mt-1 font-mono text-[10px] text-sage">{core.note}</p>
 					</div>
 				</div>
@@ -330,7 +335,7 @@ const ServerCoreShowcase = ({ items }: ServerCoreShowcaseProps) => {
 								aria-hidden="true"
 								className="pointer-events-none invisible col-start-1 row-start-1 select-none"
 							>
-								<CoreDetailContent core={core} />
+								<CoreDetailContent core={core} asHeading={false} />
 							</div>
 						)
 					})}

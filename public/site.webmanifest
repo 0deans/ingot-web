@@ -1,0 +1,21 @@
+{
+	"name": "Ingot",
+	"short_name": "Ingot",
+	"description": "Free, open-source Minecraft launcher and server host for Windows, macOS, Linux, and Android.",
+	"start_url": "/",
+	"display": "browser",
+	"background_color": "#101813",
+	"theme_color": "#101813",
+	"icons": [
+		{
+			"src": "/icon-192.png",
+			"sizes": "192x192",
+			"type": "image/png"
+		},
+		{
+			"src": "/icon-512.png",
+			"sizes": "512x512",
+			"type": "image/png"
+		}
+	]
+}

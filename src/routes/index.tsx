@@ -1,13 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { latestRelease } from "@/features/downloads/releases"
 import HomePage from "@/features/home/HomePage"
 import { pageHead } from "@/shared/lib/pageHead"
+import { SITE_DESCRIPTION, SITE_TITLE } from "@/shared/lib/siteMeta"
 
 export const Route = createFileRoute("/")({
 	component: HomePage,
 	head: () => {
-		return pageHead(
-			"Ingot – Open-Source Minecraft Launcher & Server Host",
-			"Free, open-source Minecraft launcher and server host for Windows, macOS, Linux, and Android. Launch Java, Horizon, and Bedrock setups and host ten server cores.",
-		)
+		return pageHead(SITE_TITLE, SITE_DESCRIPTION, {
+			path: "/",
+			softwareVersion: latestRelease.tag,
+		})
 	},
 })

@@ -52,9 +52,14 @@ const SCREEN_BULLET_ICONS: Record<ScreenId, readonly (typeof Activity)[]> = {
 interface ScreenInfoContentProps {
 	screen: PreviewScreen
 	animated?: boolean
+	asHeading?: boolean
 }
 
-const ScreenInfoContent = ({ screen, animated = false }: ScreenInfoContentProps) => {
+const ScreenInfoContent = ({
+	screen,
+	animated = false,
+	asHeading = true,
+}: ScreenInfoContentProps) => {
 	const reduced = useReducedMotion()
 	const shouldAnimate = animated && !reduced
 	const bulletIcons = SCREEN_BULLET_ICONS[screen.id]
@@ -66,9 +71,15 @@ const ScreenInfoContent = ({ screen, animated = false }: ScreenInfoContentProps)
 					<p className="font-pixel text-[11px] tracking-[0.12em] text-emerald-glow uppercase">
 						{screen.title}
 					</p>
-					<h3 className="display-crisp mt-1 text-2xl leading-none text-cream sm:text-[28px]">
-						{screen.tagline}
-					</h3>
+					{asHeading ? (
+						<h3 className="display-crisp mt-1 text-2xl leading-none text-cream sm:text-[28px]">
+							{screen.tagline}
+						</h3>
+					) : (
+						<p className="display-crisp mt-1 text-2xl leading-none text-cream sm:text-[28px]">
+							{screen.tagline}
+						</p>
+					)}
 				</div>
 				<m.img
 					initial={shouldAnimate ? { opacity: 0.4, scale: 0.88 } : false}
@@ -268,7 +279,7 @@ const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 												"pointer-events-none invisible col-start-1 row-start-1 select-none",
 											)}
 										>
-											<ScreenInfoContent screen={item} />
+											<ScreenInfoContent screen={item} asHeading={false} />
 										</div>
 									)
 								})}
