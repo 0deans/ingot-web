@@ -2,6 +2,7 @@ import { AnimatePresence, m, useReducedMotion } from "motion/react"
 import { useState } from "react"
 import type { EngineAccent, ServerCoreItem } from "@/features/home/data/enginesData"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
+import { useBelowFoldReveal } from "@/shared/hooks/useBelowFoldReveal"
 import { cn } from "@/shared/lib/utils"
 
 export interface AccentStyle {
@@ -180,7 +181,7 @@ const CoreDetailContent = ({ core, asHeading = true }: CoreDetailContentProps) =
 	)
 }
 
-const CARD_VIEWPORT = { once: true, amount: "some", margin: "0px 0px -56px 0px" } as const
+const CARD_MARGIN = "0px 0px -56px 0px"
 
 const SHOWCASE_CARD_VARIANTS = {
 	hidden: { opacity: 0, y: 24, scale: 0.96 },
@@ -221,6 +222,7 @@ interface ServerCoreShowcaseProps {
 }
 
 const ServerCoreShowcase = ({ items }: ServerCoreShowcaseProps) => {
+	const reveal = useBelowFoldReveal<HTMLDivElement>({ rootMargin: CARD_MARGIN })
 	const [activeId, setActiveId] = useState<string>(items[0]?.id ?? "paper")
 
 	const reduced = useReducedMotion()
@@ -238,10 +240,10 @@ const ServerCoreShowcase = ({ items }: ServerCoreShowcaseProps) => {
 
 	return (
 		<m.div
+			ref={reveal.ref}
 			variants={SHOWCASE_CARD_VARIANTS}
-			initial={reduced ? false : "hidden"}
-			whileInView="visible"
-			viewport={CARD_VIEWPORT}
+			initial={false}
+			animate={reveal.animate}
 			className="pixel-shadow grid grid-cols-1 overflow-hidden rounded-md border border-forest-edge-hi/80 bg-forest-panel/90 lg:grid-cols-12"
 		>
 			<div

@@ -1,9 +1,10 @@
 import { Monitor, Smartphone } from "lucide-react"
-import { m, useReducedMotion } from "motion/react"
+import { m } from "motion/react"
 import PreviewBackdrop from "@/features/preview/components/PreviewBackdrop"
 import PreviewGallery from "@/features/preview/components/PreviewGallery"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
 import SectionHeading from "@/shared/components/SectionHeading"
+import { useBelowFoldReveal } from "@/shared/hooks/useBelowFoldReveal"
 
 const PREVIEW_HIGHLIGHTS = [
 	{
@@ -23,8 +24,30 @@ const PREVIEW_HIGHLIGHTS = [
 	},
 ] as const
 
+const BADGE_VARIANTS = {
+	hidden: { opacity: 0, y: 10 },
+	visible: {
+		opacity: 1,
+		y: 0,
+		transition: { duration: 0.36, delay: 0.16, ease: forgeEase },
+	},
+}
+
+const HIGHLIGHT_VARIANTS = {
+	hidden: { opacity: 0, y: 12, scale: 0.98 },
+	visible: (index: number) => {
+		return {
+			opacity: 1,
+			y: 0,
+			scale: 1,
+			transition: { duration: 0.34, delay: 0.08 + index * 0.06, ease: forgeEase },
+		}
+	},
+}
+
 const PreviewSection = () => {
-	const reduced = useReducedMotion()
+	const badgeReveal = useBelowFoldReveal<HTMLDivElement>()
+	const highlightsReveal = useBelowFoldReveal<HTMLDivElement>()
 
 	return (
 		<section id="preview" className="relative isolate scroll-mt-10 overflow-clip bg-forest-ink">
@@ -39,14 +62,10 @@ const PreviewSection = () => {
 						accent="emerald"
 					/>
 					<m.div
-						initial={reduced ? false : { opacity: 0, y: 10 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true, amount: "some" }}
-						transition={{
-							duration: reduced ? 0 : 0.36,
-							delay: reduced ? 0 : 0.16,
-							ease: forgeEase,
-						}}
+						ref={badgeReveal.ref}
+						variants={BADGE_VARIANTS}
+						initial={false}
+						animate={badgeReveal.animate}
 						className="inline-flex shrink-0 items-center gap-2 self-start rounded-sm border border-forest-edge-hi/75 bg-forest-panel/85 px-3 py-1.5 font-pixel text-[11px] text-cream-soft lg:self-auto"
 					>
 						<Monitor className="size-3.5 text-amber" aria-hidden="true" />
@@ -58,19 +77,18 @@ const PreviewSection = () => {
 
 				<PreviewGallery />
 
-				<div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
+				<m.div
+					ref={highlightsReveal.ref}
+					initial={false}
+					animate={highlightsReveal.animate}
+					className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3"
+				>
 					{PREVIEW_HIGHLIGHTS.map((item, index) => {
 						return (
 							<m.div
 								key={item.title}
-								initial={reduced ? false : { opacity: 0, y: 12, scale: 0.98 }}
-								whileInView={{ opacity: 1, y: 0, scale: 1 }}
-								viewport={{ once: true, amount: "some" }}
-								transition={{
-									duration: reduced ? 0 : 0.34,
-									delay: reduced ? 0 : 0.08 + index * 0.06,
-									ease: forgeEase,
-								}}
+								custom={index}
+								variants={HIGHLIGHT_VARIANTS}
 								className="group flex items-center gap-3 rounded-sm border border-forest-edge-hi/70 bg-forest-panel/80 px-3.5 py-2.5 transition-[border-color,background-color,translate] duration-150 hover:-translate-y-0.5 hover:border-amber/50 hover:bg-forest-raised/90"
 							>
 								<img
@@ -89,7 +107,7 @@ const PreviewSection = () => {
 							</m.div>
 						)
 					})}
-				</div>
+				</m.div>
 			</div>
 		</section>
 	)

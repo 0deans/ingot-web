@@ -31,6 +31,7 @@ import {
 } from "@/features/preview/screens"
 import ActiveIndicator from "@/features/shell/components/ActiveIndicator"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
+import { useBelowFoldReveal } from "@/shared/hooks/useBelowFoldReveal"
 import { cn } from "@/shared/lib/utils"
 import Button from "@/shared/ui/button"
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from "@/shared/ui/tabs"
@@ -140,7 +141,37 @@ interface PreviewGalleryProps {
 	initialScreen?: ScreenId
 }
 
+const TABS_LIST_VARIANTS = {
+	hidden: { opacity: 0, y: 12 },
+	visible: {
+		opacity: 1,
+		y: 0,
+		transition: { duration: 0.36, delay: 0.1, ease: forgeEase },
+	},
+}
+
+const INSPECT_BUTTON_VARIANTS = {
+	hidden: { opacity: 0, y: 10 },
+	visible: {
+		opacity: 1,
+		y: 0,
+		transition: { duration: 0.32, delay: 0.16, ease: forgeEase },
+	},
+}
+
+const SIDE_PANEL_VARIANTS = {
+	hidden: { opacity: 0, y: 18 },
+	visible: {
+		opacity: 1,
+		y: 0,
+		transition: { duration: 0.44, delay: 0.22, ease: forgeEase },
+	},
+}
+
 const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
+	const tabsReveal = useBelowFoldReveal<HTMLDivElement>()
+	const inspectReveal = useBelowFoldReveal<HTMLDivElement>()
+	const panelReveal = useBelowFoldReveal<HTMLDivElement>()
 	const [selected, setSelected] = useState<ScreenId>(initialScreen)
 	const [visited, setVisited] = useState<readonly ScreenId[]>([initialScreen])
 	const [viewerOpen, setViewerOpen] = useState(false)
@@ -178,10 +209,10 @@ const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 			<TabsRoot id="tour" value={selected} onValueChange={handleSelectScreen} className="space-y-6">
 				<div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
 					<m.div
-						initial={reduced ? false : { opacity: 0, y: 12 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true, amount: "some" }}
-						transition={{ duration: reduced ? 0 : 0.36, delay: reduced ? 0 : 0.1, ease: forgeEase }}
+						ref={tabsReveal.ref}
+						variants={TABS_LIST_VARIANTS}
+						initial={false}
+						animate={tabsReveal.animate}
 						className="w-full max-w-full sm:w-auto"
 					>
 						<TabsList
@@ -209,14 +240,10 @@ const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 					</m.div>
 
 					<m.div
-						initial={reduced ? false : { opacity: 0, y: 10 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true, amount: "some" }}
-						transition={{
-							duration: reduced ? 0 : 0.32,
-							delay: reduced ? 0 : 0.16,
-							ease: forgeEase,
-						}}
+						ref={inspectReveal.ref}
+						variants={INSPECT_BUTTON_VARIANTS}
+						initial={false}
+						animate={inspectReveal.animate}
 						className="hidden sm:block"
 					>
 						<Button
@@ -259,14 +286,10 @@ const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 					</div>
 
 					<m.div
-						initial={reduced ? false : { opacity: 0, y: 18 }}
-						whileInView={{ opacity: 1, y: 0 }}
-						viewport={{ once: true, amount: "some" }}
-						transition={{
-							duration: reduced ? 0 : 0.44,
-							delay: reduced ? 0 : 0.22,
-							ease: forgeEase,
-						}}
+						ref={panelReveal.ref}
+						variants={SIDE_PANEL_VARIANTS}
+						initial={false}
+						animate={panelReveal.animate}
 						className="lg:col-span-5"
 					>
 						<TabsPanel

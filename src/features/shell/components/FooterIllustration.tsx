@@ -1,5 +1,5 @@
 import { Download } from "lucide-react"
-import { m, useReducedMotion } from "motion/react"
+import { m } from "motion/react"
 import { lazy } from "react"
 import ReleaseArchiveDialog from "@/features/downloads/components/ReleaseArchiveDialog"
 import { useReleases } from "@/features/downloads/components/ReleasesProvider"
@@ -7,21 +7,30 @@ import { useDetectedPlatform } from "@/features/downloads/hooks/useDetectedPlatf
 import { formatReleaseDate, getInstallersForPlatform } from "@/features/downloads/releases"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
 import DeferredBackdrop from "@/shared/components/DeferredBackdrop"
+import { useBelowFoldReveal } from "@/shared/hooks/useBelowFoldReveal"
 
 const FooterBackdrop = lazy(() => {
 	return import("@/features/shell/components/FooterBackdrop")
 })
 
+const FOOTER_ITEM_VARIANTS = {
+	hidden: { opacity: 0, y: 12 },
+	visible: (delay: number) => {
+		return {
+			opacity: 1,
+			y: 0,
+			transition: { duration: 0.38, delay, ease: forgeEase },
+		}
+	},
+}
+
 const FooterIllustration = () => {
 	const { latestRelease } = useReleases()
 	const detectedPlatform = useDetectedPlatform()
-
-	const reduced = useReducedMotion()
+	const reveal = useBelowFoldReveal<HTMLDivElement>()
 
 	const [primaryBuild] = getInstallersForPlatform(latestRelease, detectedPlatform)
 	const primaryHref = primaryBuild?.href ?? "https://github.com/0deans/ingot/releases/latest"
-	const reveal = reduced ? false : { opacity: 0, y: 12 }
-	const duration = reduced ? 0 : 0.38
 
 	return (
 		<div className="relative isolate flex min-h-145 w-full flex-col items-center justify-start overflow-clip pt-12 pb-64 sm:min-h-170 sm:pt-16 sm:pb-80 lg:min-h-dvh lg:pt-20 lg:pb-[38vh]">
@@ -38,12 +47,15 @@ const FooterIllustration = () => {
 				className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_50%_38%_at_50%_20%,rgba(12,19,14,0.46)_0%,transparent_100%)]"
 			/>
 
-			<div className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-5 text-center">
+			<m.div
+				ref={reveal.ref}
+				initial={false}
+				animate={reveal.animate}
+				className="relative z-10 mx-auto flex max-w-2xl flex-col items-center px-5 text-center"
+			>
 				<m.p
-					initial={reveal}
-					whileInView={{ opacity: 1, y: 0 }}
-					viewport={{ once: true, amount: "some" }}
-					transition={{ duration, ease: forgeEase }}
+					custom={0}
+					variants={FOOTER_ITEM_VARIANTS}
 					className="inline-flex items-center gap-2 rounded-xs border border-forest-edge-hi bg-forest-void/80 px-3 py-1 font-pixel text-[10px] tracking-[0.1em] whitespace-nowrap text-amber uppercase backdrop-blur-xs sm:text-[11px] sm:tracking-[0.12em]"
 				>
 					<img
@@ -59,20 +71,16 @@ const FooterIllustration = () => {
 				</m.p>
 
 				<m.h2
-					initial={reveal}
-					whileInView={{ opacity: 1, y: 0 }}
-					viewport={{ once: true, amount: "some" }}
-					transition={{ duration, delay: reduced ? 0 : 0.06, ease: forgeEase }}
+					custom={0.06}
+					variants={FOOTER_ITEM_VARIANTS}
 					className="display-crisp mt-4 text-5xl leading-[0.94] text-balance text-cream drop-shadow-[0_4px_20px_rgba(0,0,0,0.75)] sm:text-6xl lg:text-7xl"
 				>
 					Light your forge tonight.
 				</m.h2>
 
 				<m.p
-					initial={reveal}
-					whileInView={{ opacity: 1, y: 0 }}
-					viewport={{ once: true, amount: "some" }}
-					transition={{ duration, delay: reduced ? 0 : 0.12, ease: forgeEase }}
+					custom={0.12}
+					variants={FOOTER_ITEM_VARIANTS}
 					className="mt-3.5 max-w-lg text-sm leading-relaxed text-cream-soft drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)] sm:text-base"
 				>
 					Free, open-source launcher and server host crafted in Rust, Tauri, and React for desktop
@@ -80,10 +88,8 @@ const FooterIllustration = () => {
 				</m.p>
 
 				<m.div
-					initial={reveal}
-					whileInView={{ opacity: 1, y: 0 }}
-					viewport={{ once: true, amount: "some" }}
-					transition={{ duration, delay: reduced ? 0 : 0.18, ease: forgeEase }}
+					custom={0.18}
+					variants={FOOTER_ITEM_VARIANTS}
 					className="mt-7 flex flex-wrap items-center justify-center gap-3"
 				>
 					<a
@@ -107,7 +113,7 @@ const FooterIllustration = () => {
 						}
 					/>
 				</m.div>
-			</div>
+			</m.div>
 		</div>
 	)
 }

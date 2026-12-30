@@ -10,7 +10,7 @@ import {
 	UserCheck,
 	Wifi,
 } from "lucide-react"
-import { m, useReducedMotion } from "motion/react"
+import { m } from "motion/react"
 import { lazy } from "react"
 import ServerCoreShowcase, {
 	ENGINE_ACCENT_STYLES,
@@ -20,6 +20,7 @@ import { CLIENT_LOADERS, SERVER_CORES, type EngineItem } from "@/features/home/d
 import { forgeEase } from "@/features/shell/components/SiteMotion"
 import DeferredBackdrop from "@/shared/components/DeferredBackdrop"
 import SectionHeading from "@/shared/components/SectionHeading"
+import { useBelowFoldReveal } from "@/shared/hooks/useBelowFoldReveal"
 import { cn } from "@/shared/lib/utils"
 
 const EnginesBackdrop = lazy(() => {
@@ -31,8 +32,28 @@ interface RowHeaderProps {
 	countLabel: string
 }
 
+const ROW_LINE_VARIANTS = {
+	hidden: { scaleX: 0 },
+	visible: {
+		scaleX: 1,
+		transition: { duration: 0.45, ease: forgeEase },
+	},
+}
+
+const CLIENT_TILE_VARIANTS = {
+	hidden: { opacity: 0, y: 14, scale: 0.96 },
+	visible: (index: number) => {
+		return {
+			opacity: 1,
+			y: 0,
+			scale: 1,
+			transition: { duration: 0.34, delay: index * 0.045, ease: forgeEase },
+		}
+	},
+}
+
 const RowHeader = ({ title, countLabel }: RowHeaderProps) => {
-	const reduced = useReducedMotion()
+	const reveal = useBelowFoldReveal<HTMLSpanElement>()
 
 	return (
 		<div className="relative flex items-baseline justify-between gap-4 pb-2">
@@ -43,11 +64,11 @@ const RowHeader = ({ title, countLabel }: RowHeaderProps) => {
 				{countLabel}
 			</span>
 			<m.span
+				ref={reveal.ref}
 				aria-hidden="true"
-				initial={reduced ? false : { scaleX: 0 }}
-				whileInView={{ scaleX: 1 }}
-				viewport={{ once: true, amount: "some" }}
-				transition={{ duration: reduced ? 0 : 0.45, ease: forgeEase }}
+				variants={ROW_LINE_VARIANTS}
+				initial={false}
+				animate={reveal.animate}
 				className="absolute inset-x-0 bottom-0 h-px origin-left bg-forest-edge"
 			/>
 		</div>
@@ -59,26 +80,25 @@ interface EngineGridProps {
 }
 
 const ClientPedestalRow = ({ items }: EngineGridProps) => {
-	const reduced = useReducedMotion()
+	const reveal = useBelowFoldReveal<HTMLUListElement>()
 
 	return (
 		<div className="space-y-3.5">
 			<RowHeader title="Client engines & loaders" countLabel="7 supported" />
 
-			<ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7">
+			<m.ul
+				ref={reveal.ref}
+				initial={false}
+				animate={reveal.animate}
+				className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 lg:grid-cols-7"
+			>
 				{items.map((item, index) => {
 					const accent = ENGINE_ACCENT_STYLES[item.accent]
 					return (
 						<m.li
 							key={"client-" + item.id}
-							initial={reduced ? false : { opacity: 0, y: 14, scale: 0.96 }}
-							whileInView={{ opacity: 1, y: 0, scale: 1 }}
-							viewport={{ once: true, amount: "some" }}
-							transition={{
-								duration: reduced ? 0 : 0.34,
-								delay: reduced ? 0 : index * 0.045,
-								ease: forgeEase,
-							}}
+							custom={index}
+							variants={CLIENT_TILE_VARIANTS}
 							className={cn(
 								"group relative flex flex-col items-center gap-2.5 overflow-hidden rounded-md border border-forest-edge-hi/75 bg-forest-panel/85 px-2.5 py-4 text-center shadow-[inset_0_1px_0_rgba(243,230,199,0.06)] transition-[border-color,background-color,translate] duration-150 hover:-translate-y-1 hover:bg-forest-raised",
 								accent.hoverBorder,
@@ -115,7 +135,7 @@ const ClientPedestalRow = ({ items }: EngineGridProps) => {
 						</m.li>
 					)
 				})}
-			</ul>
+			</m.ul>
 		</div>
 	)
 }
@@ -125,7 +145,7 @@ const PILLAR_FEATURE_ICONS: Record<string, readonly (typeof Activity)[]> = {
 	hosting: [Activity, ShieldCheck, Languages, LayoutGrid],
 }
 
-const CARD_VIEWPORT = { once: true, amount: "some", margin: "0px 0px -56px 0px" } as const
+const CARD_MARGIN = "0px 0px -56px 0px"
 
 const createCardVariants = (delay = 0, stagger = 0.04) => {
 	return {
@@ -185,7 +205,8 @@ const CARD_GRANT_VARIANTS = {
 }
 
 const SupportedEnginesSection = () => {
-	const reduced = useReducedMotion()
+	const pillarsReveal = useBelowFoldReveal<HTMLDivElement>({ rootMargin: CARD_MARGIN })
+	const remoteReveal = useBelowFoldReveal<HTMLDivElement>({ rootMargin: CARD_MARGIN })
 
 	return (
 		<section id="engines" className="relative isolate scroll-mt-10 overflow-clip bg-forest-ink">
@@ -211,7 +232,12 @@ const SupportedEnginesSection = () => {
 					</div>
 				</div>
 
-				<div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+				<m.div
+					ref={pillarsReveal.ref}
+					initial={false}
+					animate={pillarsReveal.animate}
+					className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5"
+				>
 					{CAPABILITY_PILLARS.map((pillar, index) => {
 						const isEmerald = pillar.accent === "emerald"
 						const cardVariants = createCardVariants(index * 0.08, 0.035)
@@ -219,9 +245,6 @@ const SupportedEnginesSection = () => {
 							<m.article
 								key={pillar.id}
 								variants={cardVariants}
-								initial={reduced ? false : "hidden"}
-								whileInView="visible"
-								viewport={CARD_VIEWPORT}
 								className={cn(
 									"pixel-shadow relative flex flex-col justify-between gap-4 overflow-hidden rounded-sm border border-t-2 border-forest-edge-hi bg-forest-panel/90 p-5",
 									isEmerald ? "border-t-emerald-glow/60" : "border-t-amber/60",
@@ -326,14 +349,14 @@ const SupportedEnginesSection = () => {
 							</m.article>
 						)
 					})}
-				</div>
+				</m.div>
 
 				<m.div
+					ref={remoteReveal.ref}
 					id="remote-highlight"
 					variants={REMOTE_CARD_VARIANTS}
-					initial={reduced ? false : "hidden"}
-					whileInView="visible"
-					viewport={CARD_VIEWPORT}
+					initial={false}
+					animate={remoteReveal.animate}
 					className="pixel-shadow relative scroll-mt-24 overflow-hidden rounded-sm border border-emerald-glow/30 bg-[linear-gradient(135deg,rgba(22,33,26,0.92),rgba(13,26,20,0.92))] p-5 sm:p-6"
 				>
 					<div

@@ -1,5 +1,5 @@
 import { Expand } from "lucide-react"
-import { m, useReducedMotion } from "motion/react"
+import { m } from "motion/react"
 import type { useScreenBlend } from "@/features/preview/hooks/useScreenBlend"
 import { getPreviewSources } from "@/features/preview/previewImages"
 import {
@@ -9,6 +9,7 @@ import {
 	type ScreenId,
 } from "@/features/preview/screens"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
+import { useBelowFoldReveal } from "@/shared/hooks/useBelowFoldReveal"
 import { cn } from "@/shared/lib/utils"
 
 interface PreviewDeviceFrameProps {
@@ -19,6 +20,28 @@ interface PreviewDeviceFrameProps {
 	onInspect: (device: PreviewDevice) => void
 }
 
+const DESKTOP_FRAME_VARIANTS = {
+	hidden: { opacity: 0, y: 18, scale: 0.985 },
+	visible: {
+		opacity: 1,
+		x: 0,
+		y: 0,
+		scale: 1,
+		transition: { duration: 0.48, delay: 0.14, ease: forgeEase },
+	},
+}
+
+const MOBILE_FRAME_VARIANTS = {
+	hidden: { opacity: 0, x: 18, y: 20, scale: 0.96 },
+	visible: {
+		opacity: 1,
+		x: 0,
+		y: 0,
+		scale: 1,
+		transition: { duration: 0.48, delay: 0.28, ease: forgeEase },
+	},
+}
+
 const PreviewDeviceFrame = ({
 	blend,
 	visited,
@@ -26,34 +49,25 @@ const PreviewDeviceFrame = ({
 	device,
 	onInspect,
 }: PreviewDeviceFrameProps) => {
-	const reduced = useReducedMotion()
+	const reveal = useBelowFoldReveal<HTMLButtonElement>()
 
 	const isMobile = device === "Android"
 	const sizes = isMobile
 		? "(min-width: 1024px) 120px, calc(21vw - 21px)"
 		: "(min-width: 1024px) 530px, calc(86vw - 44px)"
-
-	const entranceInitial = reduced
-		? false
-		: isMobile
-			? { opacity: 0, x: 18, y: 20, scale: 0.96 }
-			: { opacity: 0, y: 18, scale: 0.985 }
+	const frameVariants = isMobile ? MOBILE_FRAME_VARIANTS : DESKTOP_FRAME_VARIANTS
 
 	return (
 		<m.button
+			ref={reveal.ref}
 			type="button"
 			onClick={() => {
 				onInspect(device)
 			}}
 			aria-label={"Enlarge " + screen.title + " on " + device}
-			initial={entranceInitial}
-			whileInView={{ opacity: 1, x: 0, y: 0, scale: 1 }}
-			viewport={{ once: true, amount: "some" }}
-			transition={{
-				duration: reduced ? 0 : 0.48,
-				delay: reduced ? 0 : isMobile ? 0.28 : 0.14,
-				ease: forgeEase,
-			}}
+			variants={frameVariants}
+			initial={false}
+			animate={reveal.animate}
 			className={cn(
 				"group relative row-1 block cursor-zoom-in border border-forest-edge-hi bg-forest-void text-left transition-[border-color,translate] duration-200 outline-none focus-visible:ring-2 focus-visible:ring-amber/65 focus-visible:ring-offset-2 focus-visible:ring-offset-forest-ink",
 				isMobile
