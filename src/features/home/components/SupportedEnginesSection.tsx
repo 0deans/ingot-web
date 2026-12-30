@@ -11,15 +11,20 @@ import {
 	Wifi,
 } from "lucide-react"
 import { m, useReducedMotion } from "motion/react"
-import EnginesBackdrop from "@/features/home/components/EnginesBackdrop"
+import { lazy } from "react"
 import ServerCoreShowcase, {
 	ENGINE_ACCENT_STYLES,
 } from "@/features/home/components/ServerCoreShowcase"
 import { CAPABILITY_PILLARS, REMOTE_GRANT_LEVELS } from "@/features/home/data/capabilitiesData"
 import { CLIENT_LOADERS, SERVER_CORES, type EngineItem } from "@/features/home/data/enginesData"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
+import DeferredBackdrop from "@/shared/components/DeferredBackdrop"
 import SectionHeading from "@/shared/components/SectionHeading"
 import { cn } from "@/shared/lib/utils"
+
+const EnginesBackdrop = lazy(() => {
+	return import("@/features/home/components/EnginesBackdrop")
+})
 
 interface RowHeaderProps {
 	title: string
@@ -31,24 +36,12 @@ const RowHeader = ({ title, countLabel }: RowHeaderProps) => {
 
 	return (
 		<div className="relative flex items-baseline justify-between gap-4 pb-2">
-			<m.h3
-				initial={reduced ? false : { opacity: 0, x: -8 }}
-				whileInView={{ opacity: 1, x: 0 }}
-				viewport={{ once: true, amount: "some" }}
-				transition={{ duration: reduced ? 0 : 0.3, ease: forgeEase }}
-				className="font-pixel text-xs tracking-[0.12em] text-cream uppercase [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]"
-			>
+			<h3 className="font-pixel text-xs tracking-[0.12em] text-cream uppercase [text-shadow:0_1px_10px_rgba(0,0,0,0.9)]">
 				{title}
-			</m.h3>
-			<m.span
-				initial={reduced ? false : { opacity: 0 }}
-				whileInView={{ opacity: 1 }}
-				viewport={{ once: true, amount: "some" }}
-				transition={{ duration: reduced ? 0 : 0.3, delay: reduced ? 0 : 0.08, ease: forgeEase }}
-				className="font-mono text-[11px] text-cream-soft [text-shadow:0_1px_10px_rgba(0,0,0,0.95)]"
-			>
+			</h3>
+			<span className="font-mono text-[11px] text-cream-soft [text-shadow:0_1px_10px_rgba(0,0,0,0.95)]">
 				{countLabel}
-			</m.span>
+			</span>
 			<m.span
 				aria-hidden="true"
 				initial={reduced ? false : { scaleX: 0 }}
@@ -196,7 +189,9 @@ const SupportedEnginesSection = () => {
 
 	return (
 		<section id="engines" className="relative isolate scroll-mt-10 overflow-clip bg-forest-ink">
-			<EnginesBackdrop />
+			<DeferredBackdrop className="-z-10">
+				<EnginesBackdrop />
+			</DeferredBackdrop>
 
 			<div className="mx-auto w-full max-w-6xl space-y-10 px-5 py-16 sm:space-y-12 sm:px-8 sm:py-20 lg:py-24">
 				<div className="space-y-8">

@@ -1,6 +1,7 @@
 .tanstack/
 node_modules/
 dist/
+public/responsive/
 dist-ssr/
 .output/
 .env

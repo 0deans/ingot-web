@@ -1,13 +1,16 @@
 import { Download } from "lucide-react"
 import { m, useReducedMotion } from "motion/react"
+import { lazy } from "react"
 import ReleaseArchiveDialog from "@/features/downloads/components/ReleaseArchiveDialog"
 import { useReleases } from "@/features/downloads/components/ReleasesProvider"
 import { useDetectedPlatform } from "@/features/downloads/hooks/useDetectedPlatform"
 import { formatReleaseDate, getInstallersForPlatform } from "@/features/downloads/releases"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
-import ValleyAtmosphere from "@/features/shell/components/ValleyAtmosphere"
-import ValleyPortraitAtmosphere from "@/features/shell/components/ValleyPortraitAtmosphere"
-import { BLANK_PIXEL } from "@/shared/lib/blankPixel"
+import DeferredBackdrop from "@/shared/components/DeferredBackdrop"
+
+const FooterBackdrop = lazy(() => {
+	return import("@/features/shell/components/FooterBackdrop")
+})
 
 const FooterIllustration = () => {
 	const { latestRelease } = useReleases()
@@ -22,49 +25,9 @@ const FooterIllustration = () => {
 
 	return (
 		<div className="relative isolate flex min-h-145 w-full flex-col items-center justify-start overflow-clip pt-12 pb-64 sm:min-h-170 sm:pt-16 sm:pb-80 lg:min-h-dvh lg:pt-20 lg:pb-[38vh]">
-			<div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-20">
-				<div className="sticky top-0 flex h-full w-full items-end justify-center overflow-hidden bg-[#0b120e] lg:h-dvh">
-					<div className="relative aspect-864/1152 min-h-full min-w-full shrink-0 lg:hidden">
-						<picture className="block size-full">
-							<source
-								media="(max-width: 1023px)"
-								srcSet="/art/footer-valley-portrait-640.webp 640w, /art/footer-valley-portrait-864.webp 864w"
-								sizes="100vw"
-							/>
-							<img
-								src={BLANK_PIXEL}
-								alt=""
-								width={864}
-								height={1152}
-								loading="lazy"
-								decoding="async"
-								className="block size-full"
-							/>
-						</picture>
-						<ValleyPortraitAtmosphere />
-					</div>
-
-					<div className="relative hidden aspect-1344/756 min-h-full min-w-full shrink-0 lg:block">
-						<picture className="block size-full">
-							<source
-								media="(min-width: 1024px)"
-								srcSet="/art/footer-valley-640.webp 640w, /art/footer-valley-960.webp 960w, /art/footer-valley-1344.webp 1344w"
-								sizes="100vw"
-							/>
-							<img
-								src={BLANK_PIXEL}
-								alt=""
-								width={1344}
-								height={756}
-								loading="lazy"
-								decoding="async"
-								className="block size-full"
-							/>
-						</picture>
-						<ValleyAtmosphere />
-					</div>
-				</div>
-			</div>
+			<DeferredBackdrop className="-z-20">
+				<FooterBackdrop />
+			</DeferredBackdrop>
 
 			<div
 				aria-hidden="true"

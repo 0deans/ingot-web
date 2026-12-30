@@ -1,8 +1,8 @@
+import { Dialog } from "@base-ui/react/dialog"
 import { AnimatePresence } from "motion/react"
 import { lazy, Suspense, useState, type ReactNode } from "react"
 import type { Platform } from "@/features/downloads/releases"
 import { cn } from "@/shared/lib/utils"
-import { DialogPortal, DialogRoot, DialogTrigger } from "@/shared/ui/dialog"
 
 const loadReleaseArchiveContent = () => {
 	return import("@/features/downloads/components/ReleaseArchiveContent")
@@ -24,8 +24,8 @@ const ReleaseArchiveDialog = ({
 	const [open, setOpen] = useState(false)
 
 	return (
-		<DialogRoot open={open} onOpenChange={setOpen}>
-			<DialogTrigger
+		<Dialog.Root open={open} onOpenChange={setOpen}>
+			<Dialog.Trigger
 				onPointerEnter={() => {
 					void loadReleaseArchiveContent()
 				}}
@@ -35,17 +35,17 @@ const ReleaseArchiveDialog = ({
 				className={cn("cursor-pointer", triggerClassName)}
 			>
 				{trigger}
-			</DialogTrigger>
+			</Dialog.Trigger>
 			<AnimatePresence>
 				{open && (
-					<DialogPortal keepMounted>
+					<Dialog.Portal keepMounted>
 						<Suspense fallback={null}>
 							<ReleaseArchiveContent initialPlatform={initialPlatform} />
 						</Suspense>
-					</DialogPortal>
+					</Dialog.Portal>
 				)}
 			</AnimatePresence>
-		</DialogRoot>
+		</Dialog.Root>
 	)
 }
 

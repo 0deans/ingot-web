@@ -36,20 +36,15 @@ export default defineConfig({
 				codeSplitting: {
 					groups: [
 						{
+							name: "site-shared",
+							minShareCount: 3,
+							test: /[\\/]node_modules[\\/]/,
+							includeDependenciesRecursively: true,
+						},
+						{
 							name: "react-vendor",
+							priority: 10,
 							test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
-						},
-						{
-							name: "router-vendor",
-							test: /node_modules[\\/]@tanstack[\\/]/,
-						},
-						{
-							name: "motion-vendor",
-							test: /node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/,
-						},
-						{
-							name: "ui-vendor",
-							test: /node_modules[\\/](@base-ui|@floating-ui|lucide-react)[\\/]/,
 						},
 					],
 				},

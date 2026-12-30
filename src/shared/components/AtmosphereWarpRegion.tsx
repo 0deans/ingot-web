@@ -39,7 +39,7 @@ const AtmosphereWarpRegion = ({
 }: AtmosphereWarpRegionProps) => {
 	const reactId = useId()
 
-	const mediaQuery = imageWidth > imageHeight ? "(min-width: 1024px)" : "(max-width: 1023px)"
+	const mediaQuery = imageWidth > imageHeight ? "(min-width: 1024px)" : "(640px <= width < 1024px)"
 
 	const subscribe = useCallback(
 		(onStoreChange: () => void) => {

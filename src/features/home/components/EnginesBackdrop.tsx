@@ -24,15 +24,12 @@ const EnginesBackdrop = () => {
 	const reduced = useReducedMotion()
 
 	return (
-		<div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+		<>
 			<div className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-forest-void">
 				<div className="relative aspect-864/1152 min-h-full min-w-full shrink-0 lg:hidden">
 					<picture className="block size-full">
-						<source
-							media="(max-width: 1023px)"
-							srcSet="/art/engines-foundry-portrait-640.webp 640w, /art/engines-foundry-portrait-864.webp 864w"
-							sizes="100vw"
-						/>
+						<source media="(width < 640px)" srcSet="/art/engines-foundry-portrait-640.webp" />
+						<source media="(width < 1024px)" srcSet="/art/engines-foundry-portrait-864.webp" />
 						<img
 							src={BLANK_PIXEL}
 							alt=""
@@ -163,7 +160,7 @@ const EnginesBackdrop = () => {
 
 			<div className="absolute inset-x-0 top-0 h-44 bg-[linear-gradient(to_bottom,#101813_0%,rgba(16,24,19,0.5)_50%,transparent_100%)]" />
 			<div className="absolute inset-x-0 bottom-0 h-44 bg-[linear-gradient(to_top,#101813_0%,rgba(16,24,19,0.5)_50%,transparent_100%)]" />
-		</div>
+		</>
 	)
 }
 

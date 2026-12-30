@@ -1,8 +1,6 @@
 import { Popover as PopoverPrimitive } from "@base-ui/react/popover"
 import { cn } from "@/shared/lib/utils"
 
-const PopoverRoot = PopoverPrimitive.Root
-const PopoverTrigger = PopoverPrimitive.Trigger
 const PopoverPortal = PopoverPrimitive.Portal
 
 const PopoverPositioner = ({ className, ...props }: PopoverPrimitive.Positioner.Props) => {
@@ -28,4 +26,4 @@ const PopoverPopup = ({ className, ...props }: PopoverPrimitive.Popup.Props) => 
 	)
 }
 
-export { PopoverRoot, PopoverTrigger, PopoverPortal, PopoverPositioner, PopoverPopup }
+export { PopoverPortal, PopoverPositioner, PopoverPopup }

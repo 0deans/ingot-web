@@ -1,9 +1,6 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { cn } from "@/shared/lib/utils"
 
-const DialogRoot = DialogPrimitive.Root
-const DialogTrigger = DialogPrimitive.Trigger
-const DialogPortal = DialogPrimitive.Portal
 const DialogClose = DialogPrimitive.Close
 const DialogTitle = DialogPrimitive.Title
 const DialogDescription = DialogPrimitive.Description
@@ -28,13 +25,4 @@ const DialogPopup = ({ className, ...props }: DialogPrimitive.Popup.Props) => {
 	)
 }
 
-export {
-	DialogRoot,
-	DialogTrigger,
-	DialogPortal,
-	DialogBackdrop,
-	DialogPopup,
-	DialogTitle,
-	DialogDescription,
-	DialogClose,
-}
+export { DialogBackdrop, DialogPopup, DialogTitle, DialogDescription, DialogClose }

@@ -33,6 +33,9 @@
 /site.webmanifest
   Cache-Control: public, max-age=3600
 
+/responsive/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
 /art/*
   Cache-Control: public, max-age=604800, stale-while-revalidate=86400
 

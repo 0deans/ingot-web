@@ -1,3 +1,4 @@
+import { Dialog } from "@base-ui/react/dialog"
 import {
 	Activity,
 	Braces,
@@ -32,14 +33,13 @@ import ActiveIndicator from "@/features/shell/components/ActiveIndicator"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
 import { cn } from "@/shared/lib/utils"
 import Button from "@/shared/ui/button"
-import { DialogPortal, DialogRoot } from "@/shared/ui/dialog"
 import { TabsList, TabsPanel, TabsRoot, TabsTab } from "@/shared/ui/tabs"
 
 const SCREEN_ARTWORK: Record<ScreenId, string> = {
-	play: "/art/spot-anvil-256.webp",
-	servers: "/art/spot-beacon-256.webp",
-	appearance: "/art/spot-chest-256.webp",
-	remote: "/art/spot-pairing-256.webp",
+	play: "/responsive/spot-anvil-144.webp",
+	servers: "/responsive/spot-beacon-144.webp",
+	appearance: "/responsive/spot-chest-144.webp",
+	remote: "/responsive/spot-pairing-144.webp",
 }
 
 const SCREEN_BULLET_ICONS: Record<ScreenId, readonly (typeof Activity)[]> = {
@@ -142,6 +142,7 @@ interface PreviewGalleryProps {
 
 const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 	const [selected, setSelected] = useState<ScreenId>(initialScreen)
+	const [visited, setVisited] = useState<readonly ScreenId[]>([initialScreen])
 	const [viewerOpen, setViewerOpen] = useState(false)
 	const [viewerDevice, setViewerDevice] = useState<PreviewDevice>("Desktop")
 
@@ -163,6 +164,9 @@ const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 
 	const handleSelectScreen = (value: string | number | null) => {
 		if (isScreenId(value)) {
+			setVisited((screens) => {
+				return screens.includes(value) ? screens : [...screens, value]
+			})
 			setSelected(value)
 		}
 	}
@@ -240,12 +244,14 @@ const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 					<div className="grid grid-cols-[repeat(100,minmax(0,1fr))] items-center pb-5 lg:col-span-7 lg:pb-6">
 						<PreviewDeviceFrame
 							blend={blend}
+							visited={visited}
 							screen={screen}
 							device="Desktop"
 							onInspect={handleInspect}
 						/>
 						<PreviewDeviceFrame
 							blend={blend}
+							visited={visited}
 							screen={screen}
 							device="Android"
 							onInspect={handleInspect}
@@ -313,17 +319,17 @@ const PreviewGallery = ({ initialScreen = "play" }: PreviewGalleryProps) => {
 				</div>
 			</TabsRoot>
 
-			<DialogRoot open={viewerOpen} onOpenChange={setViewerOpen}>
+			<Dialog.Root open={viewerOpen} onOpenChange={setViewerOpen}>
 				<AnimatePresence>
 					{viewerOpen && (
-						<DialogPortal keepMounted>
+						<Dialog.Portal keepMounted>
 							<Suspense fallback={null}>
 								<ScreenshotViewer initialScreen={screen} initialDevice={viewerDevice} />
 							</Suspense>
-						</DialogPortal>
+						</Dialog.Portal>
 					)}
 				</AnimatePresence>
-			</DialogRoot>
+			</Dialog.Root>
 		</>
 	)
 }

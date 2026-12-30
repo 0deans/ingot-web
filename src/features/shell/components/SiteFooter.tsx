@@ -50,7 +50,7 @@ const SiteFooter = () => {
 						<div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap">
 							<div className="flex items-center gap-2.5 rounded-sm border border-forest-edge bg-forest-panel/70 px-3 py-2">
 								<img
-									src="/art/spot-anvil-256.webp"
+									src="/responsive/spot-anvil-144.webp"
 									alt=""
 									width={36}
 									height={36}
@@ -70,7 +70,7 @@ const SiteFooter = () => {
 
 							<div className="flex items-center gap-2.5 rounded-sm border border-forest-edge bg-forest-panel/70 px-3 py-2">
 								<img
-									src="/art/spot-beacon-256.webp"
+									src="/responsive/spot-beacon-144.webp"
 									alt=""
 									width={36}
 									height={36}

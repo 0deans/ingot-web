@@ -7,17 +7,17 @@ import SectionHeading from "@/shared/components/SectionHeading"
 
 const PREVIEW_HIGHLIGHTS = [
 	{
-		artwork: "/art/spot-chest-256.webp",
+		artwork: "/responsive/spot-chest-144.webp",
 		title: "Modrinth & CurseForge",
 		detail: "Browse packs, mods & shaders",
 	},
 	{
-		artwork: "/art/spot-map-256.webp",
+		artwork: "/responsive/spot-map-144.webp",
 		title: "Live World Map",
 		detail: "Real-time Companion view",
 	},
 	{
-		artwork: "/art/spot-pairing-256.webp",
+		artwork: "/responsive/spot-pairing-144.webp",
 		title: "QR Device Pairing",
 		detail: "2-min invites, LAN or relay",
 	},

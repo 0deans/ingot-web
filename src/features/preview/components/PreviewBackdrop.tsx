@@ -27,11 +27,8 @@ const PreviewBackdrop = () => {
 			<div className="sticky top-0 flex h-dvh w-full items-center justify-center overflow-hidden bg-[#0c1410]">
 				<div className="relative aspect-864/1152 min-h-full min-w-full shrink-0 lg:hidden">
 					<picture className="block size-full">
-						<source
-							media="(max-width: 1023px)"
-							srcSet="/art/preview-canopy-portrait-640.webp 640w, /art/preview-canopy-portrait-864.webp 864w"
-							sizes="100vw"
-						/>
+						<source media="(width < 640px)" srcSet="/art/preview-canopy-portrait-640.webp" />
+						<source media="(width < 1024px)" srcSet="/art/preview-canopy-portrait-864.webp" />
 						<img
 							src={BLANK_PIXEL}
 							alt=""

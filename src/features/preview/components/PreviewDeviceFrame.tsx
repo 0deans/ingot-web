@@ -1,22 +1,37 @@
 import { Expand } from "lucide-react"
 import { m, useReducedMotion } from "motion/react"
 import type { useScreenBlend } from "@/features/preview/hooks/useScreenBlend"
-import { VIEWER_SCREENS, type PreviewDevice, type PreviewScreen } from "@/features/preview/screens"
+import { getPreviewSources } from "@/features/preview/previewImages"
+import {
+	VIEWER_SCREENS,
+	type PreviewDevice,
+	type PreviewScreen,
+	type ScreenId,
+} from "@/features/preview/screens"
 import { forgeEase } from "@/features/shell/components/SiteMotion"
 import { cn } from "@/shared/lib/utils"
 
 interface PreviewDeviceFrameProps {
 	blend: ReturnType<typeof useScreenBlend>
+	visited: readonly ScreenId[]
 	screen: PreviewScreen
 	device: PreviewDevice
 	onInspect: (device: PreviewDevice) => void
 }
 
-const PreviewDeviceFrame = ({ blend, screen, device, onInspect }: PreviewDeviceFrameProps) => {
+const PreviewDeviceFrame = ({
+	blend,
+	visited,
+	screen,
+	device,
+	onInspect,
+}: PreviewDeviceFrameProps) => {
 	const reduced = useReducedMotion()
 
 	const isMobile = device === "Android"
-	const suffix = isMobile ? "-mobile.webp" : ".webp"
+	const sizes = isMobile
+		? "(min-width: 1024px) 120px, calc(21vw - 21px)"
+		: "(min-width: 1024px) 530px, calc(86vw - 44px)"
 
 	const entranceInitial = reduced
 		? false
@@ -53,12 +68,16 @@ const PreviewDeviceFrame = ({ blend, screen, device, onInspect }: PreviewDeviceF
 				)}
 			>
 				{VIEWER_SCREENS.map(({ id, description }) => {
+					if (!visited.includes(id)) {
+						return null
+					}
 					const isActive = screen.id === id
 					return (
 						<m.img
 							key={id}
 							style={{ opacity: blend[id] }}
-							src={"/" + id + suffix}
+							{...getPreviewSources(id, device)}
+							sizes={sizes}
 							alt={isActive ? description : ""}
 							aria-hidden={!isActive}
 							loading="lazy"

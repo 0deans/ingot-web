@@ -16,10 +16,12 @@ const HeroSection = () => {
 					<div className="relative aspect-864/1152 min-h-full min-w-full shrink-0">
 						<picture className="block size-full">
 							<source
-								media="(max-width: 1023px)"
-								srcSet="/art/hero-forge-portrait-640.webp 640w, /art/hero-forge-portrait-864.webp 864w"
-								sizes="100vw"
+								media="(width < 640px)"
+								type="image/avif"
+								srcSet="/responsive/hero-forge-portrait-640.avif"
 							/>
+							<source media="(width < 640px)" srcSet="/art/hero-forge-portrait-640.webp" />
+							<source media="(width < 1024px)" srcSet="/art/hero-forge-portrait-864.webp" />
 							<img
 								src={BLANK_PIXEL}
 								alt=""

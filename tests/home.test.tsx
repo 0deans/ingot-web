@@ -20,6 +20,15 @@ it("switches platforms in the hero download box and links to each platform insta
 	expect(androidDownload.getAttribute("href")).toMatch(/_(aarch64|universal)\.apk$/i)
 })
 
+it("loads alternate installers when the formats menu is opened", async () => {
+	render(<PlatformDownloadBox />)
+	fireEvent.click(screen.getByRole("tab", { name: "Windows" }))
+	expect(screen.queryByRole("link", { name: /MSI/ })).toBeNull()
+	fireEvent.click(screen.getByRole("button", { name: /Other formats/ }))
+	const installer = await screen.findByRole("link", { name: /MSI/ })
+	expect(installer.getAttribute("href")).toMatch(/\.msi$/i)
+})
+
 it("filters published releases inside the archive dialog", async () => {
 	render(<ReleaseArchiveDialog trigger={<span>Browse all releases</span>} />)
 	fireEvent.click(screen.getByRole("button", { name: "Browse all releases" }))
@@ -38,6 +47,26 @@ it("filters published releases inside the archive dialog", async () => {
 	expect(screen.getByRole("status").textContent).toContain("No versions match")
 })
 
+it("only requests screenshots for visited tabs, including a non-default initial tab", () => {
+	const { container } = render(<PreviewGallery initialScreen="servers" />)
+	const sources = () => {
+		return Array.from(container.querySelectorAll("button img"), (image) => {
+			return image.getAttribute("src")
+		})
+	}
+	expect(sources()).toEqual(["/servers.webp", "/servers-mobile.webp"])
+	const [desktop, phone] = container.querySelectorAll<HTMLImageElement>("button img")
+	expect(desktop?.srcset).toContain("/responsive/servers-640.webp 640w")
+	expect(phone?.srcset).toContain("/responsive/servers-mobile-120.webp 120w")
+	fireEvent.click(screen.getByRole("tab", { name: "Library" }))
+	expect(sources()).toEqual([
+		"/play.webp",
+		"/servers.webp",
+		"/play-mobile.webp",
+		"/servers-mobile.webp",
+	])
+})
+
 it("switches both preview frames together and opens the zoomable screenshot dialog", async () => {
 	render(<PreviewGallery />)
 	fireEvent.click(screen.getByRole("tab", { name: "Servers" }))
@@ -46,6 +75,7 @@ it("switches both preview frames together and opens the zoomable screenshot dial
 	fireEvent.click(screen.getByRole("button", { name: "Enlarge Servers on Android" }))
 	const dialog = await screen.findByRole("dialog", { name: "Servers on Android" })
 	expect(dialog.querySelector("img")?.getAttribute("src")).toBe("/servers-mobile.webp")
+	expect(dialog.querySelector("img")?.hasAttribute("srcset")).toBe(false)
 
 	fireEvent.click(screen.getByRole("button", { name: "Next screenshot" }))
 	await waitFor(() => {

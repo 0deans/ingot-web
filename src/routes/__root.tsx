@@ -53,10 +53,16 @@ export const Route = createRootRoute({
 				{
 					rel: "preload",
 					as: "image",
-					imageSrcSet:
-						"/art/hero-forge-portrait-640.webp 640w, /art/hero-forge-portrait-864.webp 864w",
-					imageSizes: "100vw",
-					media: "(max-width: 1023px)",
+					type: "image/avif",
+					href: "/responsive/hero-forge-portrait-640.avif",
+					media: "(width < 640px)",
+					fetchPriority: "high",
+				},
+				{
+					rel: "preload",
+					as: "image",
+					href: "/art/hero-forge-portrait-864.webp",
+					media: "(640px <= width < 1024px)",
 					fetchPriority: "high",
 				},
 				{

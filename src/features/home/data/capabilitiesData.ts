@@ -19,7 +19,7 @@ export const CAPABILITY_PILLARS: readonly CapabilityPillar[] = [
 		id: "launcher",
 		eyebrow: "Client & Library",
 		title: "Build every setup cleanly.",
-		artwork: "/art/spot-anvil-256.webp",
+		artwork: "/responsive/spot-anvil-144.webp",
 		accent: "amber",
 		features: [
 			"Transactional version switching with backup & rollback",
@@ -28,7 +28,7 @@ export const CAPABILITY_PILLARS: readonly CapabilityPillar[] = [
 			"Sanitized log uploads & cross-instance screenshots",
 		],
 		highlight: {
-			artwork: "/art/spot-chest-256.webp",
+			artwork: "/responsive/spot-chest-144.webp",
 			title: "Modrinth, CurseForge & imports",
 			detail: "Mods, shaders, modpacks · ATLauncher, FTB & Technic",
 		},
@@ -37,7 +37,7 @@ export const CAPABILITY_PILLARS: readonly CapabilityPillar[] = [
 		id: "hosting",
 		eyebrow: "Hosting & Control",
 		title: "Host from one forge.",
-		artwork: "/art/spot-beacon-256.webp",
+		artwork: "/responsive/spot-beacon-144.webp",
 		accent: "emerald",
 		features: [
 			"Live console with CPU, RAM, storage & player metrics",
@@ -46,7 +46,7 @@ export const CAPABILITY_PILLARS: readonly CapabilityPillar[] = [
 			"Four nav layouts & optional Discord Rich Presence",
 		],
 		highlight: {
-			artwork: "/art/spot-map-256.webp",
+			artwork: "/responsive/spot-map-144.webp",
 			title: "Live map & playit.gg tunnels",
 			detail: "Ingot Companion memory map + idle server sleep",
 		},
