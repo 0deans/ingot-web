@@ -21,6 +21,46 @@ const prefersReducedMotion = () => {
 	return window.matchMedia("(prefers-reduced-motion: reduce)").matches
 }
 
+const measureRelativeBox = (group: HTMLElement, current: HTMLElement) => {
+	let left = 0
+	let top = 0
+	let node: HTMLElement | null = current
+
+	while (node && node !== group) {
+		left += node.offsetLeft
+		top += node.offsetTop
+
+		const parent: Element | null = node.offsetParent
+		if (!(parent instanceof HTMLElement)) {
+			break
+		}
+
+		if (parent !== group) {
+			left += parent.clientLeft
+			top += parent.clientTop
+		}
+		node = parent
+	}
+
+	if (node === group) {
+		return {
+			left,
+			top,
+			width: current.offsetWidth,
+			height: current.offsetHeight,
+		}
+	}
+
+	const groupRect = group.getBoundingClientRect()
+	const rect = current.getBoundingClientRect()
+	return {
+		left: rect.left - groupRect.left - group.clientLeft,
+		top: rect.top - groupRect.top - group.clientTop,
+		width: rect.width,
+		height: rect.height,
+	}
+}
+
 const ActiveIndicator = ({ className, indicatorClassName }: ActiveIndicatorProps) => {
 	const ref = useRef<HTMLSpanElement>(null)
 	const thumbRef = useRef<HTMLSpanElement>(null)
@@ -46,18 +86,15 @@ const ActiveIndicator = ({ className, indicatorClassName }: ActiveIndicatorProps
 				return
 			}
 
-			const groupRect = group.getBoundingClientRect()
-			const rect = current.getBoundingClientRect()
-			const nextLeft = rect.left - groupRect.left - group.clientLeft
-			const nextTop = rect.top - groupRect.top - group.clientTop
-			const nextWidth = rect.width
-			const nextHeight = rect.height
+			// Measure layout offsets instead of getBoundingClientRect so ancestor scale animations
+			// (e.g. dialog enter scale) do not freeze the pill at a shrunk offset/size.
+			const box = measureRelativeBox(group, current)
 
 			const shouldAnimate = moving && measuredRef.current && !prefersReducedMotion()
 			thumb.style.transition = shouldAnimate ? MOVE_TRANSITION : "none"
-			thumb.style.transform = "translate3d(" + nextLeft + "px, " + nextTop + "px, 0)"
-			thumb.style.width = nextWidth + "px"
-			thumb.style.height = nextHeight + "px"
+			thumb.style.transform = "translate3d(" + box.left + "px, " + box.top + "px, 0)"
+			thumb.style.width = box.width + "px"
+			thumb.style.height = box.height + "px"
 			thumb.style.opacity = "1"
 
 			if (!measuredRef.current) {
