@@ -33,3 +33,30 @@ it("opens the remote capture via Inspect fullscreen, zooms via wheel, and switch
 		)
 	})
 })
+
+it("shows a loading skeleton until the screenshot finishes loading and handles load errors", async () => {
+	render(<PreviewGallery initialScreen="remote" />)
+
+	fireEvent.click(screen.getByRole("button", { name: "Inspect Remote Access fullscreen" }))
+	const dialog = await screen.findByRole("dialog", { name: "Remote Access on Desktop" })
+
+	expect(screen.getByRole("status", { name: "Loading screenshot" })).toBeTruthy()
+
+	const img = dialog.querySelector(".viewer-stage img")
+	if (!img) {
+		throw new Error("Expected viewer image to be rendered")
+	}
+
+	fireEvent.load(img)
+	expect(screen.queryByRole("status", { name: "Loading screenshot" })).toBeNull()
+	expect(screen.queryByRole("alert")).toBeNull()
+
+	fireEvent.error(img)
+	expect(screen.queryByRole("status", { name: "Loading screenshot" })).toBeNull()
+	expect(screen.getByRole("alert").textContent).toContain("Failed to load screenshot")
+
+	fireEvent.click(screen.getByRole("button", { name: "Android" }))
+	await waitFor(() => {
+		expect(screen.getByRole("status", { name: "Loading screenshot" })).toBeTruthy()
+	})
+})

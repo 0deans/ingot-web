@@ -1,6 +1,7 @@
 import {
 	ChevronLeft,
 	ChevronRight,
+	Image as ImageIcon,
 	Minus,
 	Monitor,
 	Plus,
@@ -10,7 +11,7 @@ import {
 	ZoomOut,
 } from "lucide-react"
 import { AnimatePresence, m, useReducedMotion } from "motion/react"
-import { useEffect, useRef, useState, type KeyboardEvent } from "react"
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react"
 import { useViewerZoom } from "@/features/preview/hooks/useViewerZoom"
 import { VIEWER_SCREENS, type PreviewDevice, type PreviewScreen } from "@/features/preview/screens"
 import ActiveIndicator from "@/features/shell/components/ActiveIndicator"
@@ -32,12 +33,49 @@ const ScreenshotViewer = ({ initialScreen, initialDevice }: ScreenshotViewerProp
 
 	const [screen, setScreen] = useState<PreviewScreen>(initialScreen)
 	const [device, setDevice] = useState<PreviewDevice>(initialDevice)
+	const [loadedPath, setLoadedPath] = useState<string | null>(null)
+	const [errorPath, setErrorPath] = useState<string | null>(null)
 
 	const reduced = useReducedMotion()
 	const suffix = device === "Android" ? "-mobile.webp" : ".webp"
 	const path = "/" + screen.id + suffix
 	const { stage, image, zoomed, scaleValue, transform, controls } = useViewerZoom(path)
 	const index = VIEWER_SCREENS.indexOf(screen)
+	const isImageLoaded = loadedPath === path
+	const isImageError = errorPath === path
+	const showSkeleton = !isImageLoaded && !isImageError
+
+	const handleImageRef = useCallback(
+		(node: HTMLImageElement | null) => {
+			if (!node || !node.complete) {
+				return
+			}
+			if (node.naturalWidth > 0) {
+				setLoadedPath((prev) => {
+					return prev === path ? prev : path
+				})
+				return
+			}
+			setErrorPath((prev) => {
+				return prev === path ? prev : path
+			})
+		},
+		[path],
+	)
+
+	const handleImageLoad = useCallback(() => {
+		setLoadedPath(path)
+		setErrorPath((prev) => {
+			return prev === path ? null : prev
+		})
+	}, [path])
+
+	const handleImageError = useCallback(() => {
+		setErrorPath(path)
+		setLoadedPath((prev) => {
+			return prev === path ? null : prev
+		})
+	}, [path])
 
 	// Base UI can run initialFocus before a Suspense-wrapped dialog chunk finishes mounting.
 	useEffect(() => {
@@ -145,21 +183,43 @@ const ScreenshotViewer = ({ initialScreen, initialDevice }: ScreenshotViewerProp
 						onPointerUp={controls.touchEnd}
 						aria-label={zoomed ? "Fit to screen" : "Inspect image"}
 						className={cn(
-							"min-h-0 min-w-0 cursor-zoom-in rounded-md border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-amber/60 focus-visible:ring-offset-4 focus-visible:ring-offset-forest-void",
+							"relative min-h-0 min-w-0 cursor-zoom-in rounded-md border-0 bg-transparent p-0 outline-none focus-visible:ring-2 focus-visible:ring-amber/60 focus-visible:ring-offset-4 focus-visible:ring-offset-forest-void",
 							device === "Android" ? "viewer-fit-mobile" : "viewer-fit-desktop",
 							zoomed && "cursor-grab active:cursor-grabbing",
 						)}
 					>
+						{showSkeleton && (
+							<div
+								role="status"
+								aria-label="Loading screenshot"
+								data-testid="screenshot-skeleton"
+								className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-md border border-forest-edge-hi bg-forest-panel shadow-[0_28px_72px_rgba(0,0,0,0.72)] motion-safe:animate-pulse"
+							>
+								<ImageIcon className="size-8 text-sage/45" aria-hidden="true" />
+							</div>
+						)}
+						{isImageError && (
+							<div
+								role="alert"
+								className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-md border border-forest-edge-hi bg-forest-panel px-4 text-center shadow-[0_28px_72px_rgba(0,0,0,0.72)]"
+							>
+								<ImageIcon className="size-7 text-sage/60" aria-hidden="true" />
+								<span className="font-pixel text-xs text-sage">Failed to load screenshot</span>
+							</div>
+						)}
 						<AnimatePresence mode="wait" initial={false}>
 							<m.img
 								key={path}
+								ref={handleImageRef}
 								src={path}
 								alt={screen.description}
 								draggable={false}
+								onLoad={handleImageLoad}
+								onError={handleImageError}
 								style={transform}
-								initial={{ opacity: 0.25 }}
+								initial={{ opacity: isImageLoaded ? 0.25 : 0 }}
 								animate={{
-									opacity: 1,
+									opacity: isImageLoaded ? 1 : 0,
 									transition: { duration: reduced ? 0 : 0.16, ease: "easeOut" },
 								}}
 								exit={{
